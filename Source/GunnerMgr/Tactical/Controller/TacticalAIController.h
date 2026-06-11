@@ -78,6 +78,7 @@ public:
 	virtual FGenericTeamId GetGenericTeamId() const override;
 	virtual void SetGenericTeamId(const FGenericTeamId& NewTeamID) override;
 
+#pragma region Target
 	UFUNCTION(BlueprintCallable, Category = "Tactical|Target")
 	void SetTargetActor(AActor* NewTargetActor);
 
@@ -95,7 +96,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Tactical|Target")
 	FVector GetTargetActorLocation() const;
-
+#pragma endregion 
+	
+#pragma region ComponentGetter
 	UFUNCTION(BlueprintPure, Category = "Tactical|Components")
 	UStateTreeAIComponent* GetStateTreeAIComponent() const;
 
@@ -117,6 +120,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Tactical|Components")
 	UTacticalPerceptionHandlerComponent* GetTacticalPerceptionHandlerComponent() const;
 
+#pragma endregion ;
+
+#pragma region Team
 	UFUNCTION(BlueprintCallable, Category = "Tactical|Team")
 	void SetTacticalTeamId(uint8 NewTeamId);
 
@@ -125,7 +131,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Tactical|Team")
 	bool IsHostileActor(AActor* Actor) const;
+#pragma endregion 
 
+#pragma region Movement
 	UFUNCTION(BlueprintCallable, Category = "Tactical|Movement")
 	void SetTacticalMoveLocation(const FVector& NewMoveLocation);
 
@@ -137,7 +145,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Tactical|Movement")
 	FVector GetTacticalMoveLocation() const;
+#pragma endregion 
 
+#pragma region Objective
 	UFUNCTION(BlueprintCallable, Category = "Tactical|Objective")
 	void SetTacticalObjectiveLocation(const FVector& NewObjectiveLocation);
 
@@ -155,7 +165,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Tactical|Objective")
 	bool IsAtTacticalObjective(float OverrideAcceptanceRadius = -1.0f) const;
-
+#pragma endregion
+	
+#pragma region Patrol
 	UFUNCTION(BlueprintCallable, Category = "Tactical|Patrol")
 	void SetTacticalPatrolLocations(const TArray<FVector>& NewPatrolLocations);
 
@@ -170,7 +182,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Tactical|Patrol")
 	FVector GetCurrentTacticalPatrolLocation() const;
-
+#pragma endregion
+	
+#pragma region Focus
 	UFUNCTION(BlueprintCallable, Category = "Tactical|Focus")
 	void SetTacticalAimLocation(const FVector& NewAimLocation);
 
@@ -191,7 +205,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Tactical|Focus")
 	void UpdateTacticalFocus();
-
+#pragma endregion
+	
+#pragma region state
 	UFUNCTION(BlueprintCallable, Category = "Tactical|State")
 	void SetTacticalMode(ETacticalMode NewTacticalMode);
 
@@ -209,6 +225,7 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Tactical|State")
 	ETacticalFocusIntent GetTacticalFocusIntent() const;
+#pragma endregion 
 
 protected:
 	virtual void OnPossess(APawn* InPawn) override;

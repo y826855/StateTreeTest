@@ -77,6 +77,7 @@ void ATacticalAIController::SetGenericTeamId(const FGenericTeamId& NewTeamID)
 	TacticalTeamId = NewTeamID.GetId();
 	Super::SetGenericTeamId(NewTeamID);
 }
+#pragma region Target
 
 void ATacticalAIController::SetTargetActor(AActor* NewTargetActor)
 {
@@ -131,7 +132,9 @@ FVector ATacticalAIController::GetTargetActorLocation() const
 {
 	return TacticalTarget ? TacticalTarget->GetTargetActorLocation() : FVector::ZeroVector;
 }
+#pragma endregion 
 
+#pragma region ComponentGetter
 UStateTreeAIComponent* ATacticalAIController::GetStateTreeAIComponent() const
 {
 	return StateTreeAI;
@@ -166,6 +169,10 @@ UTacticalPerceptionHandlerComponent* ATacticalAIController::GetTacticalPerceptio
 {
 	return TacticalPerceptionHandler;
 }
+#pragma endregion 
+
+
+#pragma region Team
 
 void ATacticalAIController::SetTacticalTeamId(uint8 NewTeamId)
 {
@@ -203,6 +210,9 @@ bool ATacticalAIController::IsHostileActor(AActor* Actor) const
 	// 같은 팀이면 무시하고, 다른 팀이면 적으로 판단한다.
 	return OtherTeamId != GetGenericTeamId();
 }
+#pragma endregion 
+
+#pragma region Movement
 
 void ATacticalAIController::SetTacticalMoveLocation(const FVector& NewMoveLocation)
 {
@@ -229,7 +239,10 @@ FVector ATacticalAIController::GetTacticalMoveLocation() const
 {
 	return TacticalObjective ? TacticalObjective->GetTacticalMoveLocation() : FVector::ZeroVector;
 }
+#pragma endregion 
 
+
+#pragma region Objective
 void ATacticalAIController::SetTacticalObjectiveLocation(const FVector& NewObjectiveLocation)
 {
 	if (TacticalObjective)
@@ -265,7 +278,9 @@ bool ATacticalAIController::IsAtTacticalObjective(float OverrideAcceptanceRadius
 {
 	return TacticalObjective && TacticalObjective->IsAtTacticalObjective(OverrideAcceptanceRadius);
 }
+#pragma endregion 
 
+#pragma region Patrol
 void ATacticalAIController::SetTacticalPatrolLocations(const TArray<FVector>& NewPatrolLocations)
 {
 	if (TacticalObjective)
@@ -296,6 +311,10 @@ FVector ATacticalAIController::GetCurrentTacticalPatrolLocation() const
 {
 	return TacticalObjective ? TacticalObjective->GetCurrentTacticalPatrolLocation() : FVector::ZeroVector;
 }
+#pragma endregion
+
+
+#pragma region Focus
 
 void ATacticalAIController::SetTacticalAimLocation(const FVector& NewAimLocation)
 {
@@ -345,6 +364,9 @@ void ATacticalAIController::UpdateTacticalFocus()
 		TacticalFocus->UpdateTacticalFocus(GetTargetActor());
 	}
 }
+#pragma endregion
+
+#pragma region state
 
 void ATacticalAIController::SetTacticalMode(ETacticalMode NewTacticalMode)
 {
@@ -379,6 +401,7 @@ ETacticalFocusIntent ATacticalAIController::GetTacticalFocusIntent() const
 {
 	return TacticalFocus ? TacticalFocus->GetTacticalFocusIntent() : ETacticalFocusIntent::None;
 }
+#pragma endregion 
 
 void ATacticalAIController::OnPossess(APawn* InPawn)
 {
