@@ -51,6 +51,8 @@ class GUNNERMGR_API ATacticalCharacter : public ACharacter, public IGenericTeamA
 public:
 	ATacticalCharacter();
 
+	virtual void BeginPlay() override;
+
 	virtual FGenericTeamId GetGenericTeamId() const override;
 	virtual void SetGenericTeamId(const FGenericTeamId& NewTeamID) override;
 
@@ -77,4 +79,19 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Tactical|Patrol")
 	TArray<FVector> GetInitialPatrolLocations() const;
+
+protected:
+	/** HealthComponent의 피격 이벤트를 Character BP로 전달한다. */
+	UFUNCTION()
+	void HandleDamaged(float HealthPercent);
+
+	/** HealthComponent의 사망 이벤트를 Character BP로 전달한다. */
+	UFUNCTION()
+	void HandleDeath();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Tactical|Health")
+	void EventOnDamaged(float HealthPercent);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Tactical|Health")
+	void EventOnDeath();
 };

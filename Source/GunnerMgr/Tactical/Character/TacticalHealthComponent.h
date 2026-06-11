@@ -6,6 +6,9 @@
 #include "Components/ActorComponent.h"
 #include "TacticalHealthComponent.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTacticalHealthDamagedSignature, float, HealthPercent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTacticalHealthDeathSignature);
+
 /**
  * 전술 AI 테스트용 체력 컴포넌트.
  * 체력 감소와 사망 상태만 담당하고, 사망 연출은 나중에 확장한다.
@@ -29,6 +32,14 @@ class GUNNERMGR_API UTacticalHealthComponent : public UActorComponent
 
 public:
 	UTacticalHealthComponent();
+
+	/** 체력이 감소했을 때 현재 체력 비율을 알린다. */
+	UPROPERTY(BlueprintAssignable, Category = "Tactical|Health")
+	FTacticalHealthDamagedSignature OnDamaged;
+
+	/** 체력이 0이 되어 사망 상태가 되었을 때 한 번 알린다. */
+	UPROPERTY(BlueprintAssignable, Category = "Tactical|Health")
+	FTacticalHealthDeathSignature OnDeath;
 
 	virtual void BeginPlay() override;
 

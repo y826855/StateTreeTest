@@ -26,6 +26,18 @@ ATacticalCharacter::ATacticalCharacter()
 	GetCharacterMovement()->MaxWalkSpeed = 350.0f;
 }
 
+void ATacticalCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (TacticalHealth)
+	{
+		// HealthComponent는 이벤트만 발행하고, Character가 BP 이벤트로 연출 계층에 전달한다.
+		TacticalHealth->OnDamaged.AddDynamic(this, &ATacticalCharacter::HandleDamaged);
+		TacticalHealth->OnDeath.AddDynamic(this, &ATacticalCharacter::HandleDeath);
+	}
+}
+
 FGenericTeamId ATacticalCharacter::GetGenericTeamId() const
 {
 	return FGenericTeamId(TacticalTeamId);
@@ -74,4 +86,14 @@ FVector ATacticalCharacter::GetInitialObjectiveLocation() const
 TArray<FVector> ATacticalCharacter::GetInitialPatrolLocations() const
 {
 	return InitialPatrolLocations;
+}
+
+void ATacticalCharacter::HandleDamaged(float HealthPercent)
+{
+	EventOnDamaged(HealthPercent);
+}
+
+void ATacticalCharacter::HandleDeath()
+{
+	EventOnDeath();
 }

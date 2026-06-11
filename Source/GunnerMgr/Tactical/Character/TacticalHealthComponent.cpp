@@ -2,10 +2,6 @@
 
 #include "TacticalHealthComponent.h"
 
-#include "AIController.h"
-#include "GameFramework/Character.h"
-#include "GameFramework/CharacterMovementComponent.h"
-
 DEFINE_LOG_CATEGORY_STATIC(LogTacticalHealth, Log, All);
 
 UTacticalHealthComponent::UTacticalHealthComponent()
@@ -29,6 +25,7 @@ void UTacticalHealthComponent::ApplyDamage(float DamageAmount, AActor* DamageIns
 	}
 
 	CurrentHealth = FMath::Clamp(CurrentHealth - DamageAmount, 0.0f, MaxHealth);
+	const float HealthPercent = GetHealthPercent();
 
 	UE_LOG(LogTacticalHealth, Log, TEXT("[TacticalAI][Health] %s took %.1f damage from %s. HP %.1f / %.1f"),
 		*GetNameSafe(GetOwner()),
@@ -36,6 +33,9 @@ void UTacticalHealthComponent::ApplyDamage(float DamageAmount, AActor* DamageIns
 		*GetNameSafe(DamageInstigator),
 		CurrentHealth,
 		MaxHealth);
+
+	// HealthComponent는 체력 변화만 알리고, 연출은 소유자가 델리게이트를 받아 처리한다.
+	OnDamaged.Broadcast(HealthPercent);
 
 	if (CurrentHealth <= 0.0f)
 	{
@@ -47,14 +47,6 @@ void UTacticalHealthComponent::ResetHealth()
 {
 	CurrentHealth = MaxHealth;
 	bIsDead = false;
-
-	if (ACharacter* OwnerCharacter = Cast<ACharacter>(GetOwner()))
-	{
-		if (UCharacterMovementComponent* MovementComponent = OwnerCharacter->GetCharacterMovement())
-		{
-			MovementComponent->SetMovementMode(MOVE_Walking);
-		}
-	}
 }
 
 bool UTacticalHealthComponent::IsDead() const
@@ -87,22 +79,8 @@ void UTacticalHealthComponent::HandleDeath(AActor* DamageInstigator)
 	bIsDead = true;
 	CurrentHealth = 0.0f;
 
-	ACharacter* OwnerCharacter = Cast<ACharacter>(GetOwner());
-	if (OwnerCharacter)
-	{
-		if (UCharacterMovementComponent* MovementComponent = OwnerCharacter->GetCharacterMovement())
-		{
-			// 사망한 AI는 더 이상 전술 이동에 참여하지 않도록 즉시 멈춘다.
-			MovementComponent->StopMovementImmediately();
-			MovementComponent->DisableMovement();
-		}
-
-		if (AAIController* AIController = Cast<AAIController>(OwnerCharacter->GetController()))
-		{
-			AIController->StopMovement();
-			AIController->ClearFocus(EAIFocusPriority::Gameplay);
-		}
-	}
+	// 사망 연출과 실제 후처리는 소유자가 델리게이트를 받아 결정한다.
+	OnDeath.Broadcast();
 
 	UE_LOG(LogTacticalHealth, Log, TEXT("[TacticalAI][Health] %s died. Instigator=%s"),
 		*GetNameSafe(GetOwner()),
