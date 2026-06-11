@@ -2,6 +2,7 @@
 
 #include "TacticalNoiseEmitterComponent.h"
 
+#include "TacticalAIDebugLibrary.h"
 #include "Perception/AISense_Hearing.h"
 #include "GameFramework/Actor.h"
 
@@ -78,6 +79,9 @@ void UTacticalNoiseEmitterComponent::EmitNoiseWithSettings(const FTacticalNoiseS
 		OwnerActor,
 		Settings.MaxRange,
 		Settings.NoiseTag);
+
+	// Hearing 이벤트와 같은 위치/범위를 전역 Tactical 디버그 시스템에 전달한다.
+	UTacticalAIDebugLibrary::DrawNoiseEvent(this, OwnerActor->GetActorLocation(), Settings, NoiseType, OwnerActor);
 
 	UE_LOG(LogTacticalNoiseEmitter, Verbose, TEXT("[TacticalAI][Noise] %s emitted %s Loudness=%.2f Range=%.1f Tag=%s"),
 		*GetNameSafe(OwnerActor),

@@ -108,7 +108,21 @@ Source/GunnerMgr/Tactical/
 - 발걸음/총소리 Noise 발생용 `UTacticalNoiseEmitterComponent` 기본 보유
 - 감지한 전술 정보를 저장하는 `UTacticalKnowledgeComponent` 기본 보유
 - 체력/사망 처리를 담당하는 `UTacticalHealthComponent` 기본 보유
+- HealthComponent Delegate를 받아 `BP_OnDamaged`, `BP_OnDeath` Blueprint 이벤트로 전달
 - 레벨/BP에서 설정 가능한 초기 Objective 위치와 Patrol 지점 목록 보유
+
+### Debug
+
+- `UTacticalAIDebugSubsystem`
+- `UTacticalAIDebugLibrary`
+- 전술 AI 디버그 도형과 로그 출력을 월드 단위로 담당
+- 호출부는 static Library를 통해 Subsystem을 간접 호출
+- Debug Library에서 Noise 디버그 화면 표시 모드와 Output Log 전역 토글 가능
+- Noise 화면 표시 모드는 `None`, `TextOnly`, `ShapeOnly`, `ShapeAndText` 중 선택
+- Noise 발생 지점은 작은 구체로, Hearing 감지 반경은 와이어 구체로 표시
+- Text 모드에서는 Noise 타입, 감지 반경, Loudness를 월드 텍스트로 표시
+- Footstep, Gunshot, 기타 Noise 타입별 색상과 표시 지속 시간 설정 가능
+- `UTacticalNoiseEmitterComponent`가 Noise를 발생시킬 때 Debug Library에 같은 위치/범위를 전달
 
 ### Knowledge
 

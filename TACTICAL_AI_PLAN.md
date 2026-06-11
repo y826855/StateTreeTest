@@ -15,6 +15,7 @@
 
 ## 확인 필요
 
+- BP_TacticalCharacter에서 `BP_OnDamaged`, `BP_OnDeath` 구현 확인
 - `UTacticalPerceptionHandlerComponent` 컴파일 확인
 - `UTacticalTargetComponent` 컴파일 확인
 - `UTacticalFocusComponent` 컴파일 확인
@@ -28,6 +29,8 @@
 - BP_TacticalCharacter에서 TacticalNoiseEmitter 컴포넌트 노출 확인
 - BP_TacticalCharacter에서 TacticalKnowledge 컴포넌트 노출 확인
 - BP_TacticalCharacter에서 TacticalHealth 컴포넌트 노출 확인
+- `UTacticalAIDebugSubsystem` 컴파일 확인
+- `UTacticalAIDebugLibrary` 컴파일 확인
 - BP_TacticalCharacter에서 Initial Objective/Patrol 설정 노출 확인
 - 팀 1/팀 2 AI가 서로만 TargetActor로 잡는지 확인
 - 적이 없을 때 Objective 또는 Patrol 지점으로 이동하는지 확인
@@ -45,6 +48,8 @@
 - Output Log에서 `[TacticalAI][Health]` 데미지/사망 로그 확인
 - 이동 중 `[TacticalAI][Hearing]` 발걸음 감지 확인
 - 공격 시 `[TacticalAI][Hearing]` 총소리 감지 확인
+- 이동/공격 시 Noise 위치와 감지 반경 디버그 구체 표시 확인
+- Output Log에서 `[TacticalAI][Debug][Noise]` 로그 확인
 - Output Log에서 `[TacticalAI][Knowledge]` 캐싱/저장 로그 확인
 
 ## 대기
@@ -64,6 +69,14 @@
 
 ## 완료
 
+- `UTacticalHealthComponent` 피격/사망 Dynamic Multicast Delegate 추가
+- `ATacticalCharacter`에서 Health Delegate를 BlueprintImplementableEvent로 전달
+- `UTacticalAIDebugSubsystem` 추가
+- `UTacticalAIDebugLibrary` 추가
+- `UTacticalNoiseEmitterComponent`와 Debug Library 연결
+- Noise 디버그 Draw/Log 전역 토글 함수 추가
+- Noise 디버그 표시 모드를 `None/TextOnly/ShapeOnly/ShapeAndText`로 선택 가능하게 변경
+- Noise 발생 위치/감지 반경 DrawDebug 표시와 로그 출력 추가
 - 리팩토링 후 남은 Focus/Target 중복 갱신 호출 정리
 - `UTacticalPerceptionHandlerComponent`로 Sight/Hearing 결과 처리 분리
 - `ATacticalAIController` Perception 콜백은 Handler로 위임하는 facade로 변경
@@ -153,6 +166,25 @@
 - 팀 단위 정보 공유 매니저
 
 ## 최근 완료
+
+### Tactical AI Debug Subsystem 전환
+
+- `UTacticalAIDebugSubsystem`을 WorldSubsystem으로 구성
+- `UTacticalAIDebugLibrary`를 추가해 static 함수로 Subsystem 호출을 감쌈
+- `SetNoiseDebugDisplayMode`로 Noise 디버그 표시 모드 전환 가능
+- `SetNoiseDebugLogEnabled`로 Output Log 출력 전역 토글 가능
+- `ATacticalCharacter`의 TacticalDebug 컴포넌트 의존성 제거
+- `UTacticalNoiseEmitterComponent`가 Noise 발생 시 Debug Library에 위치/범위 전달
+- 발걸음/총소리 Noise 위치와 감지 반경을 DrawDebug 구체로 표시
+- `[TacticalAI][Debug][Noise]` 로그 추가
+
+### Health Delegate 및 BP 이벤트 연결
+
+- `UTacticalHealthComponent`에 `OnDamaged(float HealthPercent)`, `OnDeath()` Delegate 추가
+- `ApplyDamage()`에서 체력 감소 후 피격 Delegate를 발행하고, 0 이하가 되면 사망 Delegate 발행
+- `ATacticalCharacter::BeginPlay()`에서 Health Delegate를 바인딩
+- `HandleDamaged`, `HandleDeath`가 `BP_OnDamaged`, `BP_OnDeath` BlueprintImplementableEvent를 호출
+- HealthComponent는 Character/BP를 직접 호출하지 않는 독립 컴포넌트로 유지
 
 ### 리팩토링 후속 정리
 
